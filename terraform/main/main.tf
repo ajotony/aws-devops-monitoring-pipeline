@@ -3,7 +3,7 @@ resource "aws_security_group" "firewall" {
   name_prefix = "firewall-config-"
 
   # Open ports required for monitoring stack and application access
-  # N.B: 0.0.0.0/0 is used for testing purposes and should be restricted in production
+  # Monitoring ports accept admin_cidr only. SSH stays open for GitHub-hosted runners.
   ingress { 
   description = "Allow SSH access"
   from_port = 22
@@ -12,22 +12,7 @@ resource "aws_security_group" "firewall" {
   cidr_blocks = ["0.0.0.0/0"]
   }
   
-  # Web traffic
-  ingress {
-    description = "HTTP traffic"
-    from_port = 80
-    to_port = 80
-    protocol = "tcp"
-    cidr_blocks = ["0.0.0.0/0"]
-  }
 
-  ingress {
-    description = "HTTPS traffic"
-    from_port = 443
-    to_port = 443
-    protocol = "tcp"
-    cidr_blocks = ["0.0.0.0/0"]
-  }
   
   # Monitoring ports
   ingress {
@@ -35,7 +20,7 @@ resource "aws_security_group" "firewall" {
     from_port = 3000
     to_port = 3000
     protocol = "tcp"
-    cidr_blocks = ["0.0.0.0/0"]
+    cidr_blocks = [var.admin_cidr]
   }
 
   ingress {
@@ -43,7 +28,7 @@ resource "aws_security_group" "firewall" {
     from_port = 9090
     to_port = 9090
     protocol = "tcp"
-    cidr_blocks = ["0.0.0.0/0"]
+    cidr_blocks = [var.admin_cidr]
   }
   
   ingress {
@@ -51,7 +36,7 @@ resource "aws_security_group" "firewall" {
     from_port = 9093
     to_port = 9093
     protocol = "tcp"
-    cidr_blocks = ["0.0.0.0/0"]
+    cidr_blocks = [var.admin_cidr]
   }
 
   ingress {
@@ -59,7 +44,7 @@ resource "aws_security_group" "firewall" {
     from_port = 8000
     to_port = 8000
     protocol = "tcp"
-    cidr_blocks = ["0.0.0.0/0"]
+    cidr_blocks = [var.admin_cidr]
   }
 	
   egress {
@@ -126,7 +111,7 @@ resource "aws_sns_topic_subscription" "email_alert" {
 # Used for infrastructure level monitoring (seperate from application alerts)
 resource "aws_cloudwatch_metric_alarm" "ec2_failed_status_check" {
   alarm_name = "ec2-status-check"
-  comparison_operator = "GreaterThanThreshold"
+  comparison_operator = "GreaterThanOrEqualToThreshold"
   evaluation_periods = 2
   metric_name = "StatusCheckFailed"
   namespace = "AWS/EC2"

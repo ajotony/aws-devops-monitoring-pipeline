@@ -9,5 +9,13 @@ groups:
           severity: warning
         annotations:
           summary: "Disk usage above 70%"
-          description: "Disk utilization on the server is above 70%" 
+          description: "Disk utilization on the server is above 70%"
 
+      - alert: InstanceDown
+        expr: up == 0
+        for: 1m
+        labels:
+          severity: critical
+        annotations:
+          summary: "Target {{ $labels.job }} is down"
+          description: "Prometheus cannot scrape {{ $labels.instance }}"

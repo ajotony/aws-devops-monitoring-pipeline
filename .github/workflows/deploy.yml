@@ -2,14 +2,11 @@ name: Deploy Infrastructure
 
 on:
   workflow_dispatch:
-  push:
-    branches:
-      - main
 
 # Ensure only one terraform run at a time to prevent state lock conflicts
 concurrency:
   group: terraform-${{ github.ref_name }}
-  cancel-in-progress: true
+  cancel-in-progress: false
 
 jobs:
   deploy-infra:
@@ -19,6 +16,7 @@ jobs:
       TF_VAR_aws_region: ${{ secrets.AWS_REGION }}
       TF_VAR_public_key: ${{ secrets.SSH_PUBLIC_KEY }}
       TF_VAR_alert_email: ${{ secrets.ALERT_EMAIL }}
+      TF_VAR_admin_cidr: ${{ secrets.ADMIN_CIDR }}
 
       SMTP_USERNAME: ${{ secrets.SMTP_USERNAME }}
       SMTP_PASSWORD: ${{ secrets.SMTP_PASSWORD }}
